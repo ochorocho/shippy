@@ -34,7 +34,7 @@ setup() {
   # Reset the deploy target between tests. Files on the bind-mounted target are
   # created by root inside the container, so the (non-root) CI runner cannot
   # delete them from the host — clean them inside the container instead. This
-  # also clears the remote rsync cache at /var/www/html/.cache, which would
+  # also clears the remote rsync cache at /var/www/html/.shippy/cache, which would
   # otherwise leak files between fixtures/tests.
   run docker compose -f "${BATS_TEST_DIRNAME}/docker-compose.yaml" exec -T typo3-shippy-apache \
     rm -rf /var/www/html/releases /var/www/html/shared /var/www/html/current /var/www/html/.cache /var/www/html/.shippy

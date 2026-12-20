@@ -19,6 +19,6 @@ const (
 	// group-writable with the setgid bit (2xxx) so new files inherit the parent
 	// group. --chmod sets the base 2775 bits; the actual setgid "s" flag and the
 	// group (e.g. www-data) are realized via filesystem inheritance from the setgid
-	// deploy tree (.cache/ and releases/ created under a setgid $siteroot).
+	// deploy tree (.shippy/cache/ and releases/ created under a setgid $siteroot).
 	DefaultDirMode = "2775"
 )

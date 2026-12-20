@@ -35,7 +35,7 @@ setup() {
   # Reset the deploy target inside the container (files are root-owned on the
   # bind mount, so the non-root CI runner cannot delete them from the host).
   # This clears the v13 fixture's leftover release and rsync cache at
-  # /var/www/html/.cache, which would otherwise corrupt the v14 vendor autoloader.
+  # /var/www/html/.shippy/cache, which would otherwise corrupt the v14 vendor autoloader.
   run docker compose -f "${BATS_TEST_DIRNAME}/docker-compose.yaml" exec -T typo3-shippy-apache \
     rm -rf /var/www/html/releases /var/www/html/shared /var/www/html/current /var/www/html/.cache /var/www/html/.shippy
   assert_success
