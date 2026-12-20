@@ -30,7 +30,7 @@ type Syncer struct {
 	client     remoteClient
 	remotePath string // release directory (rsync promote destination)
 	verbose    bool
-	deployPath string // base deploy path (holds .cache/ and .shippy/)
+	deployPath string // base deploy path (holds releases/ and .shippy/)
 	sourceDir  string // local source root the scanned RelPaths are relative to
 	fileMode   string // octal mode applied to deployed files (e.g. "0644")
 	dirMode    string // octal mode applied to deployed directories (e.g. "2755")
@@ -57,7 +57,7 @@ func NewSyncer(client remoteClient, remotePath string, verbose bool, deployPath,
 // (tests on rsync builds without --chmod), so callers fall back to plain --perms.
 // The setgid "s" flag and the group are NOT set here; --chmod sets the base bits
 // and both are realized via filesystem inheritance from the setgid deploy tree
-// (.cache/ and releases/ created under a setgid $siteroot). Always pair it with
+// (.shippy/cache/ and releases/ created under a setgid $siteroot). Always pair it with
 // --perms so the remote umask does not strip the setgid/group-write bits.
 func (s *Syncer) chmodArg() string {
 	if s.fileMode == "" && s.dirMode == "" {
@@ -67,11 +67,11 @@ func (s *Syncer) chmodArg() string {
 }
 
 // Sync transfers the scanned files to the release directory using rsync:
-//  1. rsync-push the exact file list into a persistent remote .cache/ (block
+//  1. rsync-push the exact file list into a persistent remote .shippy/cache/ (block
 //     delta over a single stream; unchanged files are skipped natively, and
 //     --delete prunes files removed from the project so the cache stays exactly
 //     the scanned set);
-//  2. mirror .cache/ -> the fresh release directory with the real remote rsync.
+//  2. mirror .shippy/cache/ -> the fresh release directory with the real remote rsync.
 //
 // The scanned file list drives the push, so filtering stays in shippy's go-git
 // scanner (see NewScanner) rather than rsync's pattern matching.
@@ -82,7 +82,8 @@ func (s *Syncer) Sync(files []FileInfo) error {
 	// #nosec G104 -- Printf errors in UI output can be safely ignored
 	out.Blue.Printf("→ Transferring %d files via rsync\n", len(files))
 
-	cachePath := filepath.Join(s.deployPath, ".cache")
+	cachePath := cacheDir(s.deployPath)
+	s.migrateLegacyCache(out)
 	if err := s.client.MkdirAll(cachePath); err != nil {
 		return fmt.Errorf("failed to create remote cache directory: %w", err)
 	}
@@ -117,8 +118,8 @@ func (s *Syncer) Sync(files []FileInfo) error {
 	// remote umask strips the setgid/group-write bits (D2775->2755, F664->644). The
 	// real remote rsync applies --chmod (the gokr push client cannot); the setgid "s"
 	// flag and group come from inheritance off the setgid release parent, not --chmod.
-	// --perms + --chmod also re-normalizes modes on unchanged .cache entries, so a
-	// pre-fix .cache self-heals on the next deploy. When both modes are empty (tests
+	// --perms + --chmod also re-normalizes modes on unchanged cache entries, so a
+	// pre-fix cache self-heals on the next deploy. When both modes are empty (tests
 	// on rsync builds without --chmod), fall back to plain --perms.
 	modeArg := "--perms"
 	if c := s.chmodArg(); c != "" {
@@ -163,7 +164,7 @@ func (s *Syncer) pushToCache(cachePath, listFile string, totalFiles int, out *ui
 		clientStderr = nopWriteCloser{os.Stderr}
 	}
 	// --perms forwards -p to the remote rsync receiver so it applies the source
-	// modes (which the sender always transmits) into .cache/ instead of using the
+	// modes (which the sender always transmits) into the cache instead of using the
 	// remote umask.
 	// --checksum compares file content. rsync's default size+mtime check silently
 	// skips a changed file with equal size and mtime, leaving stale code live.
@@ -180,7 +181,7 @@ func (s *Syncer) pushToCache(cachePath, listFile string, totalFiles int, out *ui
 	serverArgs := client.ServerCommandOptions(cachePath)
 	// The gokr client cannot emit --chmod, so inject it into the server command
 	// directly (right after the leading --server). The remote's real rsync honors
-	// it, normalizing .cache modes exactly as the promote leg does for the release.
+	// it, normalizing cache modes exactly as the promote leg does for the release.
 	// Guarded on serverArgs[0]=="--server" so a vendored-option change can't misplace
 	// the flag ahead of the positional ". <path>" trailer. Empty modes => no inject.
 	if c := s.chmodArg(); c != "" && len(serverArgs) > 0 && serverArgs[0] == "--server" {

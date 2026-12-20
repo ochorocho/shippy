@@ -289,7 +289,7 @@ func TestSyncNormalizesModes(t *testing.T) {
 }
 
 // TestSyncNormalizesCacheModes verifies the PUSH leg normalizes the persistent
-// .cache directory and its contents (not just the promoted release), proving the
+// cache directory and its contents (not just the promoted release), proving the
 // --chmod injection into the real-rsync server command works.
 func TestSyncNormalizesCacheModes(t *testing.T) {
 	if !rsyncSupportsChmod(t) {
@@ -299,7 +299,7 @@ func TestSyncNormalizesCacheModes(t *testing.T) {
 	src := t.TempDir()
 	deploy := t.TempDir()
 	release := filepath.Join(deploy, "releases", "20240105120000")
-	cache := filepath.Join(deploy, ".cache")
+	cache := filepath.Join(deploy, ".shippy", "cache")
 
 	writeFileMode(t, filepath.Join(src, "vendor/pkg/.gitignore"), "x", 0o666)
 	if err := os.Chmod(filepath.Join(src, "vendor"), 0o777); err != nil {
@@ -316,22 +316,22 @@ func TestSyncNormalizesCacheModes(t *testing.T) {
 	for _, rel := range []string{"vendor", "vendor/pkg"} {
 		fi, err := os.Stat(filepath.Join(cache, rel))
 		if err != nil {
-			t.Fatalf("stat .cache/%s: %v", rel, err)
+			t.Fatalf("stat cache/%s: %v", rel, err)
 		}
 		if got := fi.Mode().Perm(); got != 0o775 {
-			t.Errorf(".cache/%s mode = %o, want 0775", rel, got)
+			t.Errorf("cache/%s mode = %o, want 0775", rel, got)
 		}
 		if fi.Mode()&os.ModeSetgid == 0 {
-			t.Errorf(".cache/%s missing setgid bit; mode=%v", rel, fi.Mode())
+			t.Errorf("cache/%s missing setgid bit; mode=%v", rel, fi.Mode())
 		}
 	}
 	// Cache file is group-writable (0664), not the loose 0666 source mode.
 	fi, err := os.Stat(filepath.Join(cache, "vendor/pkg/.gitignore"))
 	if err != nil {
-		t.Fatalf("stat .cache file: %v", err)
+		t.Fatalf("stat cache file: %v", err)
 	}
 	if got := fi.Mode().Perm(); got != 0o664 {
-		t.Errorf(".cache file mode = %o, want 0664", got)
+		t.Errorf("cache file mode = %o, want 0664", got)
 	}
 }
 

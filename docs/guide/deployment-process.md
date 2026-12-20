@@ -46,11 +46,11 @@ Step 4 is an rsync transfer, driven by an rsync client compiled into the Shippy 
 `rsync` installed on the server. Two things happen:
 
 1. **Push to the cache.** The scanned file list is streamed over the existing SSH connection into
-   `<deploy_path>/.cache/`. This is a real rsync delta: files whose content is unchanged since the last
+   `<deploy_path>/.shippy/cache/`. This is a real rsync delta: files whose content is unchanged since the last
    deploy are skipped natively, changed files only send the blocks that differ, and `--delete`
    removes anything that has since left your allowlist. A progress bar shows the upload;
    `--verbose` prints every file instead.
-2. **Promote to the release.** The server's own `rsync` mirrors `.cache/` into the fresh release
+2. **Promote to the release.** The server's own `rsync` mirrors `.shippy/cache/` into the fresh release
    directory. That is a local copy on the host, so it is fast even for large `vendor/` trees.
 
 Deployed files and directories get normalized modes on the server rather than inheriting the modes
@@ -62,8 +62,14 @@ Symbolic links inside the project are recreated as links on the server rather th
 the runtime symlinks Composer and TYPO3 create (for example under `public/_assets/`) keep working.
 
 The cache is what makes the second and every later deploy cheap: only what changed since the previous
-deploy crosses the network. It is safe to delete `.cache/` on the server; the next deploy simply
-uploads everything again.
+deploy crosses the network. It is safe to delete `.shippy/cache/` on the server; the next
+deploy simply uploads everything again.
+
+::: info Upgrading from v0.2.8 or older
+Older versions kept the cache in `<deploy_path>/.cache/`. The next deploy moves it if it only holds
+files Shippy deployed. Otherwise `.cache/` is left untouched and all files are uploaded once; Shippy
+does not use that directory any more.
+:::
 
 ::: info Requirements on the server
 `rsync` must be installed on the target host. Nothing else is required beyond the SSH account.

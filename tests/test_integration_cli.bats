@@ -408,6 +408,29 @@ setup_backup_source() {
   assert_output --partial "Uploaded 1 files"
 }
 
+@test "deploy keeps files of other tools in <deploy_path>/.cache" {
+  remote sh -c 'mkdir -p /var/www/html/.cache/composer && touch /var/www/html/.cache/composer/x.zip'
+
+  deploy_version v1
+  assert_output --partial "Left /var/www/html/.cache untouched"
+
+  remote test -f /var/www/html/.cache/composer/x.zip
+  run remote test -e /var/www/html/current/composer
+  assert_failure
+}
+
+@test "deploy moves the cache of older versions into .shippy" {
+  deploy_version v1
+  remote mv /var/www/html/.shippy/cache /var/www/html/.cache
+
+  deploy_version v1
+  assert_output --partial "Moved the cache"
+  assert_output --partial "Uploaded 0 files"
+
+  run remote test -e /var/www/html/.cache
+  assert_failure
+}
+
 # A non-root deploy user outside the siteroot's group (www-data) cannot keep the
 # setgid bit through a chmod, so release dirs must be created at their final mode.
 @test "deploy keeps the setgid bit and group for a deploy user outside the group" {
