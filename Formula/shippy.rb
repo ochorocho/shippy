@@ -15,23 +15,23 @@ class Shippy < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/ochorocho/shippy/releases/download/v0.2.8/shippy-darwin-arm64"
-      sha256 "b8033bdd04d55ca69d412d7694eae74da9edb3403f6dc8e37564fbfabeca057e"
+      url "https://github.com/ochorocho/shippy/releases/download/v0.2.9/shippy-darwin-arm64"
+      sha256 "74b86c7a639cde6634c0d0b747915a8bf6a6aa58fa8f773f748d73a501ac7db5"
     end
     on_intel do
-      url "https://github.com/ochorocho/shippy/releases/download/v0.2.8/shippy-darwin-amd64"
-      sha256 "ac55f4ad0a4206e7e8da35ff1712d89ddaa16e4a6e5de8383a7c9814b0ac2d87"
+      url "https://github.com/ochorocho/shippy/releases/download/v0.2.9/shippy-darwin-amd64"
+      sha256 "ad3812f06eeca7dbd51d5422fc28eb297127d4bec86dea077b812e4483563d5e"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/ochorocho/shippy/releases/download/v0.2.8/shippy-linux-arm64"
-      sha256 "541a5f713cee7fb26a58a8200f338ef1e31880b9132027d914bc2dc3a7572daf"
+      url "https://github.com/ochorocho/shippy/releases/download/v0.2.9/shippy-linux-arm64"
+      sha256 "63f13281121491488e40ed4609b9e50e537e715953db1bf58544943c6beb46fd"
     end
     on_intel do
-      url "https://github.com/ochorocho/shippy/releases/download/v0.2.8/shippy-linux-amd64"
-      sha256 "aa52789337e176d3da46b0581cfe20373836195516c47fd18dc4aea69bb0c7c8"
+      url "https://github.com/ochorocho/shippy/releases/download/v0.2.9/shippy-linux-amd64"
+      sha256 "8908bf6e0d763af92bb8c3235f436b3321d7c4f6607a352ecc1a7ad3d26ce905"
     end
   end
 
