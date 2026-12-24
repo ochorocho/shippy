@@ -257,3 +257,16 @@ func TestEscapeMySQLString(t *testing.T) {
 		})
 	}
 }
+
+func TestQuoteMySQLIdent(t *testing.T) {
+	tests := map[string]string{
+		"pages":       "`pages`",
+		"we`ird":      "`we``ird`",
+		"x`; DROP --": "`x``; DROP --`",
+	}
+	for in, want := range tests {
+		if got := quoteMySQLIdent(in); got != want {
+			t.Errorf("quoteMySQLIdent(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

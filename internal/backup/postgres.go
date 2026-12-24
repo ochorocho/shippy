@@ -143,6 +143,7 @@ func (d *PostgresDumper) dumpTable(w io.Writer, schema, table string) error {
 	fmt.Fprintf(w, "%s;\n\n", createStmt)
 
 	// Dump data
+	// #nosec G201 -- qualifiedName is built from quoteIdent-escaped identifiers
 	rows, err := d.db.Query(fmt.Sprintf("SELECT * FROM %s", qualifiedName))
 	if err != nil {
 		return fmt.Errorf("SELECT: %w", err)
