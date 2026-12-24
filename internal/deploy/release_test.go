@@ -243,7 +243,7 @@ func TestWriteReleaseMetadataQuotes(t *testing.T) {
 	f := &fakeClient{}
 	releasePath := spacedDeploy + "/releases/20240105120000"
 
-	if err := WriteReleaseMetadata(f, releasePath); err != nil {
+	if err := WriteReleaseMetadata(f, releasePath, ReleaseMetadata{}); err != nil {
 		t.Fatalf("WriteReleaseMetadata() error = %v", err)
 	}
 	if !f.saw("cat > '/srv/my app/releases/20240105120000/.shippy-release.json' << 'SHIPPY_EOF'") {

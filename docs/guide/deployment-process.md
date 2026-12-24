@@ -30,6 +30,37 @@ becomes live when the `current` symlink is updated in step 7. Anything that has 
 release is live belongs in [`commands_post_release`](./deployment-commands#post-release-commands).
 :::
 
+## Release metadata
+
+Each release gets a `.shippy-release.json` describing what was deployed. Shippy runs git in the
+`rsync_src` directory; when that is not a usable checkout, or `HEAD` is detached as in most CI jobs,
+it falls back to the GitHub Actions, GitLab CI and Bitbucket Pipelines environment variables. Every
+field except `deployed_at` is left out when it is not known, and a missing value never fails a
+deploy.
+
+```json
+{
+  "release": "20261224094322",
+  "host": "production",
+  "git_commit": "0123456",
+  "git_commit_full": "0123456789abcdef0123456789abcdef01234567",
+  "git_tag": "v1.2.0",
+  "git_describe": "v1.2.0",
+  "git_branch": "main",
+  "git_dirty": false,
+  "git_commit_date": "2026-12-23T10:00:00+01:00",
+  "git_commit_message": "[TASK] Release v1.2.0",
+  "ci_pipeline_url": "https://github.com/acme/site/actions/runs/42",
+  "deployed_at": "2026-12-24T09:43:22Z",
+  "deployed_by": "Jane Dev",
+  "deployed_from": "build-runner-1",
+  "shippy_version": "0.2.9"
+}
+```
+
+`git_dirty` is `true` when tracked files had uncommitted changes, so the release contains code that
+is in no commit. `shippy rollback` shows the commit and tag of each release.
+
 ## Why this is zero-downtime
 
 Steps 3 to 6 happen in a directory nobody is serving yet. Your visitors keep hitting the previous

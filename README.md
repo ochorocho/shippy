@@ -865,6 +865,37 @@ When you run `shippy deploy <host>`, the following steps occur:
 
 **Important:** `commands` execute in the new release directory **before** it goes live. This ensures all preparation (cache warming, migrations, etc.) completes successfully before the atomic switchover. The site only becomes live when the `current` symlink is updated in step 7. Any `commands_post_release` then run against the now-live `current/` path.
 
+### Release metadata
+
+Each release gets a `.shippy-release.json` describing what was deployed. Shippy runs git in the
+`rsync_src` directory; when that is not a usable checkout, or `HEAD` is detached as in most CI jobs,
+it falls back to the GitHub Actions, GitLab CI and Bitbucket Pipelines environment variables. Every
+field except `deployed_at` is left out when it is not known, and a missing value never fails a
+deploy.
+
+```json
+{
+  "release": "20261224094322",
+  "host": "production",
+  "git_commit": "0123456",
+  "git_commit_full": "0123456789abcdef0123456789abcdef01234567",
+  "git_tag": "v1.2.0",
+  "git_describe": "v1.2.0",
+  "git_branch": "main",
+  "git_dirty": false,
+  "git_commit_date": "2026-12-23T10:00:00+01:00",
+  "git_commit_message": "[TASK] Release v1.2.0",
+  "ci_pipeline_url": "https://github.com/acme/site/actions/runs/42",
+  "deployed_at": "2026-12-24T09:43:22Z",
+  "deployed_by": "Jane Dev",
+  "deployed_from": "build-runner-1",
+  "shippy_version": "0.2.9"
+}
+```
+
+`git_dirty` is `true` when tracked files had uncommitted changes, so the release contains code that
+is in no commit. `shippy rollback` shows the commit and tag of each release.
+
 ## Example Configuration
 
 ### Minimal TYPO3 Configuration
