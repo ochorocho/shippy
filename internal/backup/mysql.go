@@ -130,17 +130,18 @@ func (d *MySQLDumper) getTables() ([]string, error) {
 func (d *MySQLDumper) dumpTable(w io.Writer, table string) error {
 	// Write CREATE TABLE
 	var tableName, createStmt string
-	err := d.db.QueryRow(fmt.Sprintf("SHOW CREATE TABLE `%s`", table)).Scan(&tableName, &createStmt)
+	err := d.db.QueryRow("SHOW CREATE TABLE "+quoteMySQLIdent(table)).Scan(&tableName, &createStmt)
 	if err != nil {
 		return fmt.Errorf("SHOW CREATE TABLE: %w", err)
 	}
 
 	fmt.Fprintf(w, "--\n-- Table structure for `%s`\n--\n\n", table)
-	fmt.Fprintf(w, "DROP TABLE IF EXISTS `%s`;\n", table)
+	fmt.Fprintf(w, "DROP TABLE IF EXISTS %s;\n", quoteMySQLIdent(table))
 	fmt.Fprintf(w, "%s;\n\n", createStmt)
 
 	// Dump data
-	rows, err := d.db.Query(fmt.Sprintf("SELECT * FROM `%s`", table))
+	// #nosec G202 -- table comes from SHOW TABLES and is escaped as an identifier
+	rows, err := d.db.Query("SELECT * FROM " + quoteMySQLIdent(table))
 	if err != nil {
 		return fmt.Errorf("SELECT: %w", err)
 	}
@@ -175,7 +176,7 @@ func (d *MySQLDumper) dumpTable(w io.Writer, table string) error {
 			if insertCount > 0 {
 				fmt.Fprintf(w, ";\n")
 			}
-			fmt.Fprintf(w, "INSERT INTO `%s` (`%s`) VALUES\n", table, strings.Join(columns, "`, `"))
+			fmt.Fprintf(w, "INSERT INTO %s (%s) VALUES\n", quoteMySQLIdent(table), strings.Join(quoteMySQLIdents(columns), ", "))
 		} else {
 			fmt.Fprintf(w, ",\n")
 		}
@@ -233,4 +234,17 @@ func escapeMySQLString(s string) string {
 		"\x1a", "\\Z",
 	)
 	return r.Replace(s)
+}
+
+// quoteMySQLIdent quotes a MySQL identifier, doubling embedded backticks
+func quoteMySQLIdent(s string) string {
+	return "`" + strings.ReplaceAll(s, "`", "``") + "`"
+}
+
+func quoteMySQLIdents(ss []string) []string {
+	result := make([]string, len(ss))
+	for i, s := range ss {
+		result[i] = quoteMySQLIdent(s)
+	}
+	return result
 }

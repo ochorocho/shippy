@@ -82,6 +82,7 @@ func runDeploy(cmd *cobra.Command, args []string) error {
 		out.Error("Failed to create deployer: %v", err)
 		return err
 	}
+	deployer.ToolVersion = Version
 
 	// Dry run: preview files and commands without connecting to the host
 	if dryRun {

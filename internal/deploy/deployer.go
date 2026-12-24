@@ -38,6 +38,9 @@ type Deployer struct {
 	host     *config.Host
 	hostName string
 	verbose  bool
+
+	// ToolVersion is the shippy version recorded in the release metadata
+	ToolVersion string
 }
 
 // New creates a new deployer
@@ -160,7 +163,13 @@ func (d *Deployer) Deploy() error {
 	}
 
 	// Write release metadata (best-effort, non-critical)
-	if err := WriteReleaseMetadata(client, releasePath); err != nil {
+	meta := CollectReleaseMetadata(ReleaseContext{
+		Release:       filepath.Base(releasePath),
+		Host:          d.hostName,
+		SourceDir:     d.config.GetRsyncSrc(d.host),
+		ShippyVersion: d.ToolVersion,
+	})
+	if err := WriteReleaseMetadata(client, releasePath, meta); err != nil {
 		out.Info("  Could not write release metadata: %v", err)
 	} else {
 		out.Success("Release metadata written")
